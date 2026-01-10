@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Step, Level } from '../types';
+import VisualExplanation from './VisualExplanation';
 
 interface InstructionsProps {
   step: Step;
@@ -42,6 +43,10 @@ function Instructions({ step, level }: InstructionsProps) {
             dangerouslySetInnerHTML={{ __html: step.explanation.replace(/\n/g, '<br>') }}
           />
         </div>
+      )}
+
+      {level === 'beginner' && (
+        <VisualExplanation step={step} />
       )}
 
       <div className="instruction-section hints">

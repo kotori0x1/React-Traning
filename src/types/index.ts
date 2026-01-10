@@ -19,6 +19,17 @@ export interface Step {
   explanation?: string; // 初級用の詳しい説明
   startCode: string; // このステップの開始コード
   solution: string; // 解答例
+  pairProgramming?: {
+    // ペアプログラミングモード用
+    currentTask: string; // 現在のタスク
+    nextSteps: string[]; // 次にやるべきステップ
+    codeToWrite: string; // 書くべきコードの例
+    visualAid?: {
+      // ビジュアル補助
+      type: 'diagram' | 'flowchart' | 'concept';
+      content: string;
+    };
+  };
 }
 
 // レベルデータ
