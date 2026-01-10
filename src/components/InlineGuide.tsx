@@ -16,58 +16,97 @@ function InlineGuide({ step, code }: InlineGuideProps) {
 
   // より正確なコードの進捗判定
   const analyzeCodeProgress = () => {
-    const codeLines = code.split('\n').filter(line => line.trim().length > 0);
-
-    // キーワードベースの進捗判定
-    const hasFunction = /function\s+\w+/.test(code) || /const\s+\w+\s*=\s*\(/.test(code);
-    const hasReturn = /return\s+/.test(code);
-    const hasJSX = /<[A-Z]\w*/.test(code);
+    // 実際のステップ内容に基づいた具体的な検出
+    const hasH1Tag = /<h1[^>]*>.*?<\/h1>/i.test(code);
+    const hasInputTag = /<input[^>]*>/i.test(code);
+    const hasButtonTag = /<button[^>]*>.*?<\/button>/i.test(code);
     const hasUseState = /useState/.test(code);
-    const hasEventHandler = /onClick|onChange|onSubmit/.test(code);
+    const hasTodosArray = /\[.*\]/.test(code) && /useState/.test(code);
+    const hasOnChange = /onChange\s*=/.test(code);
+    const hasOnClick = /onClick\s*=/.test(code);
+    const hasMapFunction = /\.map\s*\(/.test(code);
 
     let completedSteps = 0;
 
-    // ステップごとのキーワードマッチング
+    // ステップごとの具体的な検出
     if (guidanceSteps.length > 0) {
-      // 関数定義があれば最初のステップ完了
-      if (hasFunction) completedSteps++;
+      // ステップ1: h1タグがある
+      if (hasH1Tag) {
+        completedSteps = 1;
+      }
 
-      // useStateがあれば次のステップ
-      if (hasUseState && completedSteps >= 1) completedSteps++;
+      // ステップ2: inputタグがある
+      if (hasInputTag && completedSteps >= 1) {
+        completedSteps = 2;
+      }
 
-      // JSXがあれば次のステップ
-      if (hasJSX && completedSteps >= 2) completedSteps++;
+      // ステップ3: buttonタグがある
+      if (hasButtonTag && completedSteps >= 2) {
+        completedSteps = 3;
+      }
 
-      // returnがあれば次のステップ
-      if (hasReturn && completedSteps >= 3) completedSteps++;
+      // ステップ4: useStateがある
+      if (hasUseState && completedSteps >= 3) {
+        completedSteps = 4;
+      }
 
-      // イベントハンドラがあれば次のステップ
-      if (hasEventHandler && completedSteps >= 4) completedSteps++;
+      // ステップ5: onChangeがある
+      if (hasOnChange && completedSteps >= 4) {
+        completedSteps = 5;
+      }
 
-      // コード行数による追加判定
-      if (codeLines.length >= 10 && completedSteps >= 5) completedSteps++;
-      if (codeLines.length >= 20 && completedSteps >= 6) completedSteps++;
+      // ステップ6: onClickがある
+      if (hasOnClick && completedSteps >= 5) {
+        completedSteps = 6;
+      }
+
+      // ステップ7: map関数がある
+      if (hasMapFunction && completedSteps >= 6) {
+        completedSteps = 7;
+      }
+
+      // ステップ8: todosの配列とmapの組み合わせ
+      if (hasTodosArray && hasMapFunction && completedSteps >= 7) {
+        completedSteps = 8;
+      }
     }
 
     const currentStepIndex = Math.min(completedSteps, guidanceSteps.length - 1);
     const progressPercentage = Math.min(
-      ((completedSteps + 1) / guidanceSteps.length) * 100,
+      (completedSteps / guidanceSteps.length) * 100,
       100
     );
 
-    return { currentStepIndex, progressPercentage, codeLines: codeLines.length };
+    return { currentStepIndex, progressPercentage };
   };
 
-  const { currentStepIndex, progressPercentage, codeLines } = analyzeCodeProgress();
+  const { currentStepIndex, progressPercentage } = analyzeCodeProgress();
 
   // 現在のコードの役割を分析
   const analyzeCurrentRole = () => {
-    if (codeLines < 3) return '🚀 コンポーネントの基礎を作成中';
-    if (/useState/.test(code)) return '📊 状態管理を実装中';
-    if (/<[A-Z]\w*/.test(code)) return '🎨 UIを構築中';
-    if (/onClick|onChange/.test(code)) return '⚡ イベント処理を追加中';
-    if (/map\(/.test(code)) return '🔄 リストレンダリングを実装中';
-    return '✍️ コードを書いています';
+    // より具体的な検出順序
+    if (/\.map\s*\(/.test(code) && /<li[^>]*>/i.test(code)) {
+      return '🔄 リストレンダリングを実装中';
+    }
+    if (/onClick\s*=/.test(code) || /onChange\s*=/.test(code)) {
+      return '⚡ イベント処理を追加中';
+    }
+    if (/useState/.test(code) && /\[.*\]/.test(code)) {
+      return '📊 配列の状態管理を実装中';
+    }
+    if (/useState/.test(code)) {
+      return '📊 状態管理を実装中';
+    }
+    if (/<button[^>]*>/i.test(code)) {
+      return '🎨 ボタンUIを追加中';
+    }
+    if (/<input[^>]*>/i.test(code)) {
+      return '🎨 入力欄UIを作成中';
+    }
+    if (/<h1[^>]*>/i.test(code)) {
+      return '📝 タイトルを表示中';
+    }
+    return '🚀 コードを書き始めましょう';
   };
 
   const currentRole = analyzeCurrentRole();
