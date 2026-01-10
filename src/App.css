@@ -1118,12 +1118,164 @@
   font-size: 0.85rem;
 }
 
-.code-editor-fullscreen .code-textarea {
+.code-editor-fullscreen .code-textarea,
+.code-editor-fullscreen .code-textarea-overlay {
   background: #1e1e1e;
   color: #e0e0e0;
   font-size: 1rem;
   line-height: 1.8;
   padding: 1.5rem;
+}
+
+/* エディタコンテナとシンタックスハイライト */
+.editor-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.editor-info {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+/* 行番号 */
+.line-numbers {
+  background: #2d2d2d;
+  padding: 1.5rem 0.5rem;
+  text-align: right;
+  user-select: none;
+  min-width: 50px;
+  border-right: 1px solid #3d3d3d;
+  overflow-y: hidden;
+}
+
+.line-number {
+  color: #6b7280;
+  font-family: 'Courier New', monospace;
+  font-size: 1rem;
+  line-height: 1.8;
+  height: 1.8em;
+}
+
+.line-number.active-line {
+  color: #e0e0e0;
+  font-weight: 600;
+}
+
+/* エディタコンテンツ */
+.editor-content {
+  flex: 1;
+  position: relative;
+  overflow: auto;
+}
+
+/* シンタックスハイライト（背景レイヤー） */
+.syntax-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1.5rem;
+  font-family: 'Courier New', monospace;
+  font-size: 1rem;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  color: transparent;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* シンタックスハイライトのスタイル */
+.syntax-highlight .keyword {
+  color: #c586c0;
+  font-weight: 600;
+}
+
+.syntax-highlight .string {
+  color: #ce9178;
+}
+
+.syntax-highlight .comment {
+  color: #6a9955;
+  font-style: italic;
+}
+
+.syntax-highlight .number {
+  color: #b5cea8;
+}
+
+.syntax-highlight .function {
+  color: #dcdcaa;
+}
+
+.syntax-highlight .jsx-tag {
+  color: #4ec9b0;
+}
+
+/* テキストエリアオーバーレイ */
+.code-textarea-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: #e0e0e0;
+  caret-color: #fff;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 1.5rem;
+  font-family: 'Courier New', monospace;
+  font-size: 1rem;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.code-textarea-overlay::placeholder {
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* エディタサジェスト */
+.editor-suggestion {
+  background: #2d2d2d;
+  border-top: 1px solid #3d3d3d;
+  padding: 0.75rem 1rem;
+  color: #9ca3af;
+  font-size: 0.85rem;
+}
+
+.suggestion-text {
+  color: #60a5fa;
+  font-weight: 500;
+  font-family: 'Courier New', monospace;
+}
+
+/* プレビューエラーヒント */
+.error-hint {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: #fef3c7;
+  border-left: 3px solid #f59e0b;
+  border-radius: 4px;
+  color: #78350f;
+  font-size: 0.85rem;
 }
 
 /* インラインガイド - エディタ上にオーバーレイ */
@@ -1222,6 +1374,34 @@
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+/* 現在の役割 */
+.current-role {
+  background: white;
+  border-radius: 8px;
+  padding: 0.75rem;
+  border-left: 4px solid #8b5cf6;
+}
+
+.role-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  color: #5b21b6;
+}
+
+.role-emoji {
+  font-size: 1.1rem;
+}
+
+.role-text {
+  margin: 0;
+  color: #5b21b6;
+  font-weight: 600;
+  line-height: 1.5;
+  font-size: 0.95rem;
 }
 
 .current-task {
@@ -1352,6 +1532,21 @@
 .check-mark {
   color: #10b981;
   font-weight: 700;
+}
+
+.current-mark {
+  color: #f59e0b;
+  font-weight: 700;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 /* フローティングアクションボタン */
