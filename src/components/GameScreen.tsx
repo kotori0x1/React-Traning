@@ -130,7 +130,11 @@ function GameScreen({ level, onBack }: GameScreenProps) {
 
         {/* コードエディタ - 画面全体 */}
         <div className="code-editor-fullscreen">
-          <CodeEditor code={code} onChange={setCode} />
+          <CodeEditor
+            code={code}
+            onChange={setCode}
+            suggestion={pairProgrammingMode ? currentStep.pairProgramming?.codeToWrite : undefined}
+          />
         </div>
       </div>
 
