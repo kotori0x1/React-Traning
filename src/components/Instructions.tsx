@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { Step, Level } from '../types';
 import VisualExplanation from './VisualExplanation';
 
@@ -11,6 +11,13 @@ function Instructions({ step, level }: InstructionsProps) {
   const [showHints, setShowHints] = useState(false);
   const [showSample, setShowSample] = useState(false);
   const [currentHintIndex, setCurrentHintIndex] = useState(0);
+
+  // ステップが変わったら状態をリセット
+  useEffect(() => {
+    setShowHints(false);
+    setShowSample(false);
+    setCurrentHintIndex(0);
+  }, [step.id]);
 
   const showNextHint = () => {
     if (currentHintIndex < step.hints.length - 1) {
