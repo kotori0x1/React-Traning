@@ -107,17 +107,21 @@
 
 /* =============== ゲーム画面 =============== */
 .game-screen {
-  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
   background: #f9fafb;
+  overflow: hidden;
 }
 
 .game-header {
   background: white;
-  padding: 1rem 2rem;
+  padding: 0.75rem 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .back-btn {
@@ -158,6 +162,7 @@
 .progress-bar {
   height: 4px;
   background: #e5e7eb;
+  flex-shrink: 0;
 }
 
 .progress-fill {
@@ -169,10 +174,11 @@
 .game-content {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-  padding: 1.5rem;
-  max-width: 1800px;
-  margin: 0 auto;
+  gap: 1rem;
+  padding: 1rem;
+  flex: 1;
+  overflow: hidden;
+  max-width: 100%;
 }
 
 @media (max-width: 1024px) {
@@ -185,17 +191,20 @@
 .right-panel {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
+  height: 100%;
+  overflow: hidden;
 }
 
 /* =============== 説明セクション =============== */
 .instructions {
   background: white;
   border-radius: 12px;
-  padding: 1.5rem;
+  padding: 1.25rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  max-height: calc(100vh - 200px);
+  flex: 1;
   overflow-y: auto;
+  min-height: 0;
 }
 
 .step-header {
@@ -343,7 +352,8 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   display: flex;
   flex-direction: column;
-  height: 400px;
+  flex: 1;
+  min-height: 0;
 }
 
 .editor-header,
@@ -376,7 +386,8 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   display: flex;
   flex-direction: column;
-  height: 400px;
+  flex: 1;
+  min-height: 0;
 }
 
 .preview-content {
@@ -417,8 +428,8 @@
 /* =============== アクションボタン =============== */
 .action-buttons {
   display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
+  gap: 0.75rem;
+  flex-shrink: 0;
 }
 
 .btn-primary {
@@ -426,9 +437,9 @@
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   border: none;
-  padding: 0.8rem 1.5rem;
+  padding: 0.7rem 1.2rem;
   border-radius: 8px;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s;
@@ -444,9 +455,9 @@
   background: #e5e7eb;
   color: #374151;
   border: none;
-  padding: 0.8rem 1.5rem;
+  padding: 0.7rem 1.2rem;
   border-radius: 8px;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s;
@@ -466,9 +477,9 @@
   background: #f59e0b;
   color: white;
   border: none;
-  padding: 0.8rem 1.5rem;
+  padding: 0.7rem 1.2rem;
   border-radius: 8px;
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s;
@@ -624,11 +635,13 @@
 .pair-programming-assistant {
   background: linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%);
   border-radius: 12px;
-  padding: 1.5rem;
+  padding: 1rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  margin-bottom: 1rem;
   border: 2px solid #f59e0b;
   animation: slideIn 0.3s ease-out;
+  overflow-y: auto;
+  flex-shrink: 0;
+  max-height: 30vh;
 }
 
 @keyframes slideIn {
@@ -645,14 +658,14 @@
 .assistant-header {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1rem;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
   border-bottom: 2px solid #fbbf24;
 }
 
 .assistant-avatar {
-  font-size: 3rem;
+  font-size: 2rem;
   animation: wave 2s ease-in-out infinite;
 }
 
@@ -671,7 +684,7 @@
 .assistant-title h3 {
   margin: 0;
   color: #78350f;
-  font-size: 1.3rem;
+  font-size: 1.1rem;
 }
 
 .assistant-subtitle {
@@ -683,8 +696,8 @@
 .current-task {
   background: white;
   border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1rem;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
   border-left: 4px solid #f59e0b;
 }
 
@@ -719,8 +732,8 @@
 .next-steps {
   background: white;
   border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1rem;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
 .steps-list {
