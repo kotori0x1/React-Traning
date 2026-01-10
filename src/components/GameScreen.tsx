@@ -4,6 +4,7 @@ import { levelsData } from '../data';
 import CodeEditor from './CodeEditor';
 import Preview from './Preview';
 import Instructions from './Instructions';
+import PairProgrammingAssistant from './PairProgrammingAssistant';
 
 interface GameScreenProps {
   level: Level;
@@ -15,6 +16,7 @@ function GameScreen({ level, onBack }: GameScreenProps) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [code, setCode] = useState(levelData.steps[0].startCode);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [pairProgrammingMode, setPairProgrammingMode] = useState(level === 'beginner');
 
   const currentStep = levelData.steps[currentStepIndex];
   const isLastStep = currentStepIndex === levelData.steps.length - 1;
@@ -91,6 +93,19 @@ function GameScreen({ level, onBack }: GameScreenProps) {
             ステップ {currentStepIndex + 1} / {levelData.steps.length}
           </span>
         </div>
+        <div className="pair-programming-toggle">
+          <label className="toggle-label">
+            <input
+              type="checkbox"
+              checked={pairProgrammingMode}
+              onChange={(e) => setPairProgrammingMode(e.target.checked)}
+            />
+            <span className="toggle-text">
+              👨‍💻 ペアプロモード
+              {pairProgrammingMode && <span className="badge-active">ON</span>}
+            </span>
+          </label>
+        </div>
       </div>
 
       <div className="progress-bar">
@@ -130,6 +145,13 @@ function GameScreen({ level, onBack }: GameScreenProps) {
         </div>
 
         <div className="right-panel">
+          {pairProgrammingMode && (
+            <PairProgrammingAssistant
+              step={currentStep}
+              currentCode={code}
+              isEnabled={pairProgrammingMode}
+            />
+          )}
           <CodeEditor code={code} onChange={setCode} />
           <Preview code={code} />
         </div>

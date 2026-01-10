@@ -514,5 +514,221 @@ function TodoApp() {
 
 export default TodoApp;`,
     },
+    {
+      id: 8,
+      title: 'ステップ8: useEffectでローカルストレージに保存',
+      description: 'Todoを自動保存して、ページを更新しても消えないようにしよう',
+      goal: 'useEffectを使ってローカルストレージに保存・復元する',
+      hints: [
+        'useEffectをimportする',
+        'useEffect(() => { ... }, [todos])でtodosが変わるたびに実行',
+        'localStorage.setItem()で保存',
+        'localStorage.getItem()で復元',
+        '初期値の設定に注意（空配列ではなく、ローカルストレージから取得）',
+      ],
+      startCode: `import { useState } from 'react';
+// ここにuseEffectをimportしよう
+
+function TodoApp() {
+  // ローカルストレージから初期値を取得するように変更しよう
+  const [todos, setTodos] = useState<string[]>([]);
+  const [inputValue, setInputValue] = useState('');
+
+  // ここにuseEffectを追加してtodosが変わったら保存しよう
+
+  const addTodo = () => {
+    if (inputValue.trim() === '') return;
+    setTodos([...todos, inputValue]);
+    setInputValue('');
+  };
+
+  const deleteTodo = (index: number) => {
+    setTodos(todos.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div>
+      <h1>Todoアプリ（自動保存付き）</h1>
+      <input
+        type="text"
+        placeholder="新しいTodoを入力"
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+      />
+      <button onClick={addTodo}>追加</button>
+      <ul>
+        {todos.map((todo, index) => (
+          <li key={index}>
+            {todo}
+            <button onClick={() => deleteTodo(index)}>削除</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default TodoApp;`,
+      solution: `import { useState, useEffect } from 'react';
+
+function TodoApp() {
+  // ローカルストレージから初期値を取得
+  const [todos, setTodos] = useState<string[]>(() => {
+    const saved = localStorage.getItem('todos');
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [inputValue, setInputValue] = useState('');
+
+  // todosが変わったらローカルストレージに保存
+  useEffect(() => {
+    localStorage.setItem('todos', JSON.stringify(todos));
+  }, [todos]);
+
+  const addTodo = () => {
+    if (inputValue.trim() === '') return;
+    setTodos([...todos, inputValue]);
+    setInputValue('');
+  };
+
+  const deleteTodo = (index: number) => {
+    setTodos(todos.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div>
+      <h1>Todoアプリ（自動保存付き）</h1>
+      <input
+        type="text"
+        placeholder="新しいTodoを入力"
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+      />
+      <button onClick={addTodo}>追加</button>
+      <ul>
+        {todos.map((todo, index) => (
+          <li key={index}>
+            {todo}
+            <button onClick={() => deleteTodo(index)}>削除</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default TodoApp;`,
+    },
+    {
+      id: 9,
+      title: 'ステップ9: カスタムフックを作ろう',
+      description: 'ローカルストレージの処理をカスタムフックにまとめて再利用しやすくしよう',
+      goal: 'useLocalStorageカスタムフックを作成する',
+      hints: [
+        'useLocalStorageという関数を作る',
+        'keyとinitialValueを引数に取る',
+        '中でuseStateとuseEffectを使う',
+        '戻り値は[value, setValue]',
+      ],
+      startCode: `import { useState, useEffect } from 'react';
+
+// ここにカスタムフックuseLocalStorageを作ろう
+// function useLocalStorage<T>(key: string, initialValue: T) { ... }
+
+function TodoApp() {
+  // useLocalStorageを使うように変更しよう
+  const [todos, setTodos] = useState<string[]>([]);
+  const [inputValue, setInputValue] = useState('');
+
+  useEffect(() => {
+    localStorage.setItem('todos', JSON.stringify(todos));
+  }, [todos]);
+
+  const addTodo = () => {
+    if (inputValue.trim() === '') return;
+    setTodos([...todos, inputValue]);
+    setInputValue('');
+  };
+
+  const deleteTodo = (index: number) => {
+    setTodos(todos.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div>
+      <h1>Todoアプリ（カスタムフック版）</h1>
+      <input
+        type="text"
+        placeholder="新しいTodoを入力"
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+      />
+      <button onClick={addTodo}>追加</button>
+      <ul>
+        {todos.map((todo, index) => (
+          <li key={index}>
+            {todo}
+            <button onClick={() => deleteTodo(index)}>削除</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default TodoApp;`,
+      solution: `import { useState, useEffect } from 'react';
+
+// カスタムフック：ローカルストレージと連動するstate
+function useLocalStorage<T>(key: string, initialValue: T) {
+  const [value, setValue] = useState<T>(() => {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : initialValue;
+  });
+
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value));
+  }, [key, value]);
+
+  return [value, setValue] as const;
+}
+
+function TodoApp() {
+  const [todos, setTodos] = useLocalStorage<string[]>('todos', []);
+  const [inputValue, setInputValue] = useState('');
+
+  const addTodo = () => {
+    if (inputValue.trim() === '') return;
+    setTodos([...todos, inputValue]);
+    setInputValue('');
+  };
+
+  const deleteTodo = (index: number) => {
+    setTodos(todos.filter((_, i) => i !== index));
+  };
+
+  return (
+    <div>
+      <h1>Todoアプリ（カスタムフック版）</h1>
+      <input
+        type="text"
+        placeholder="新しいTodoを入力"
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+      />
+      <button onClick={addTodo}>追加</button>
+      <ul>
+        {todos.map((todo, index) => (
+          <li key={index}>
+            {todo}
+            <button onClick={() => deleteTodo(index)}>削除</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default TodoApp;`,
+    },
   ],
 };

@@ -46,6 +46,27 @@ export const beginnerLevel: LevelData = {
     </div>
   );
 }`,
+      pairProgramming: {
+        currentTask: '画面に大きなタイトルを表示しよう！',
+        nextSteps: [
+          'コメント {/* ... */} を削除する',
+          '<h1> タグを書く（開始タグ）',
+          '「Todoアプリ」という文字を書く',
+          '</h1> タグで閉じる（終了タグ）',
+        ],
+        codeToWrite: '<h1>Todoアプリ</h1>',
+        visualAid: {
+          type: 'diagram',
+          content: `
+  書くコード：
+  <h1>Todoアプリ</h1>
+   ↑     ↑      ↑
+   |     |      終了タグ
+   |     表示する文字
+   開始タグ
+          `,
+        },
+      },
     },
     {
       id: 2,
@@ -91,6 +112,28 @@ export const beginnerLevel: LevelData = {
     </div>
   );
 }`,
+      pairProgramming: {
+        currentTask: '文字を入力できる欄を作ろう！',
+        nextSteps: [
+          'コメントを削除する',
+          '<input と書く',
+          'type="text" を追加（文字入力用）',
+          'placeholder="新しいTodoを入力" を追加',
+          '/> で閉じる（inputタグは自己終了タグ）',
+        ],
+        codeToWrite: '<input type="text" placeholder="新しいTodoを入力" />',
+        visualAid: {
+          type: 'diagram',
+          content: `
+  inputタグの構造：
+  <input type="text" placeholder="..." />
+         ↑            ↑              ↑
+         |            |              自己終了
+         |            ヒント文字
+         入力の種類
+          `,
+        },
+      },
     },
     {
       id: 3,
@@ -203,6 +246,34 @@ function TodoApp() {
     </div>
   );
 }`,
+      pairProgramming: {
+        currentTask: 'Todoを保存する箱（State）を作ろう！',
+        nextSteps: [
+          'コメントを削除する',
+          'const [ と書く',
+          'todos, setTodos と書く（変数名と更新関数）',
+          '] = useState と書く',
+          '<string[]>([]) と書く（文字列配列で初期値は空）',
+          '; で終わる',
+        ],
+        codeToWrite: 'const [todos, setTodos] = useState<string[]>([]);',
+        visualAid: {
+          type: 'concept',
+          content: `
+  useStateの仕組み：
+  ┌──────────────────────────┐
+  │ const [todos, setTodos]  │
+  │     = useState([]);      │
+  └──────────────────────────┘
+         ↓        ↓
+     現在の値  更新関数
+
+  todos → 今のTodoリスト
+  setTodos → リストを変える関数
+  [] → 最初は空っぽ
+          `,
+        },
+      },
     },
     {
       id: 5,
