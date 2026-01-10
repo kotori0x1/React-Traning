@@ -4,7 +4,8 @@ import { levelsData } from '../data';
 import CodeEditor from './CodeEditor';
 import Preview from './Preview';
 import Instructions from './Instructions';
-import PairProgrammingAssistant from './PairProgrammingAssistant';
+import Modal from './Modal';
+import InlineGuide from './InlineGuide';
 
 interface GameScreenProps {
   level: Level;
@@ -18,6 +19,10 @@ function GameScreen({ level, onBack }: GameScreenProps) {
   const [showSuccess, setShowSuccess] = useState(false);
   const [pairProgrammingMode, setPairProgrammingMode] = useState(level === 'beginner');
 
+  // モーダルの表示状態
+  const [showInstructionsModal, setShowInstructionsModal] = useState(false);
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+
   const currentStep = levelData.steps[currentStepIndex];
   const isLastStep = currentStepIndex === levelData.steps.length - 1;
 
@@ -30,7 +35,6 @@ function GameScreen({ level, onBack }: GameScreenProps) {
     const nextIndex = currentStepIndex + 1;
     setCurrentStepIndex(nextIndex);
     setCode(levelData.steps[nextIndex].startCode);
-    window.scrollTo(0, 0);
   };
 
   const handlePrevStep = () => {
@@ -38,7 +42,6 @@ function GameScreen({ level, onBack }: GameScreenProps) {
       const prevIndex = currentStepIndex - 1;
       setCurrentStepIndex(prevIndex);
       setCode(levelData.steps[prevIndex].startCode);
-      window.scrollTo(0, 0);
     }
   };
 
@@ -82,33 +85,34 @@ function GameScreen({ level, onBack }: GameScreenProps) {
   }
 
   return (
-    <div className="game-screen">
-      <div className="game-header">
-        <button className="back-btn" onClick={onBack}>
-          ← レベル選択に戻る
+    <div className="game-screen-fullscreen">
+      {/* コンパクトなヘッダー */}
+      <div className="game-header-compact">
+        <button className="back-btn-compact" onClick={onBack}>
+          ← 戻る
         </button>
-        <div className="level-info">
+        <div className="level-info-compact">
           <span className="level-name">{levelData.name}</span>
           <span className="step-counter">
-            ステップ {currentStepIndex + 1} / {levelData.steps.length}
+            {currentStepIndex + 1} / {levelData.steps.length}
           </span>
         </div>
-        <div className="pair-programming-toggle">
-          <label className="toggle-label">
+        <div className="pair-programming-toggle-compact">
+          <label className="toggle-label-compact">
             <input
               type="checkbox"
               checked={pairProgrammingMode}
               onChange={(e) => setPairProgrammingMode(e.target.checked)}
             />
-            <span className="toggle-text">
-              👨‍💻 ペアプロモード
-              {pairProgrammingMode && <span className="badge-active">ON</span>}
+            <span className="toggle-text-compact">
+              👨‍💻 ペアプロ {pairProgrammingMode && '✓'}
             </span>
           </label>
         </div>
       </div>
 
-      <div className="progress-bar">
+      {/* プログレスバー */}
+      <div className="progress-bar-thin">
         <div
           className="progress-fill"
           style={{
@@ -117,45 +121,79 @@ function GameScreen({ level, onBack }: GameScreenProps) {
         />
       </div>
 
-      <div className="game-content">
-        <div className="left-panel">
-          <Instructions step={currentStep} level={level} />
+      {/* メインコンテンツエリア - エディタを最大化 */}
+      <div className="editor-main-container">
+        {/* ペアプロガイドをエディタ上に表示 */}
+        {pairProgrammingMode && (
+          <InlineGuide step={currentStep} code={code} />
+        )}
 
-          <div className="action-buttons">
-            <button
-              className="btn-secondary"
-              onClick={handlePrevStep}
-              disabled={currentStepIndex === 0}
-            >
-              ← 前のステップ
-            </button>
-            <button
-              className="btn-warning"
-              onClick={handleUseSolution}
-            >
-              💡 答えを使う
-            </button>
-            <button
-              className="btn-primary"
-              onClick={handleNextStep}
-            >
-              {isLastStep ? '完成！' : '次のステップ →'}
-            </button>
-          </div>
-        </div>
-
-        <div className="right-panel">
-          {pairProgrammingMode && (
-            <PairProgrammingAssistant
-              step={currentStep}
-              currentCode={code}
-              isEnabled={pairProgrammingMode}
-            />
-          )}
+        {/* コードエディタ - 画面全体 */}
+        <div className="code-editor-fullscreen">
           <CodeEditor code={code} onChange={setCode} />
-          <Preview code={code} />
         </div>
       </div>
+
+      {/* フローティングアクションボタン */}
+      <div className="floating-actions">
+        <button
+          className="fab fab-instructions"
+          onClick={() => setShowInstructionsModal(true)}
+          title="問題文と説明"
+        >
+          📖
+        </button>
+        <button
+          className="fab fab-preview"
+          onClick={() => setShowPreviewModal(true)}
+          title="プレビュー"
+        >
+          👁️
+        </button>
+      </div>
+
+      {/* ボトムアクションバー */}
+      <div className="bottom-action-bar">
+        <button
+          className="bottom-btn bottom-btn-secondary"
+          onClick={handlePrevStep}
+          disabled={currentStepIndex === 0}
+        >
+          ← 前へ
+        </button>
+        <button
+          className="bottom-btn bottom-btn-warning"
+          onClick={handleUseSolution}
+        >
+          💡 答え
+        </button>
+        <button
+          className="bottom-btn bottom-btn-primary"
+          onClick={handleNextStep}
+        >
+          {isLastStep ? '✓ 完成！' : '次へ →'}
+        </button>
+      </div>
+
+      {/* 説明モーダル */}
+      <Modal
+        isOpen={showInstructionsModal}
+        onClose={() => setShowInstructionsModal(false)}
+        title={`ステップ ${currentStepIndex + 1}: ${currentStep.title}`}
+        size="large"
+      >
+        <Instructions step={currentStep} level={level} />
+      </Modal>
+
+      {/* プレビューモーダル */}
+      <Modal
+        isOpen={showPreviewModal}
+        onClose={() => setShowPreviewModal(false)}
+        title="プレビュー"
+        size="large"
+      >
+        <Preview code={code} />
+      </Modal>
     </div>
   );
 }
