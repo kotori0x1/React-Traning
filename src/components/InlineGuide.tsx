@@ -16,66 +16,68 @@ function InlineGuide({ step, code }: InlineGuideProps) {
 
   // より正確なコードの進捗判定
   const analyzeCodeProgress = () => {
-    // 実際のステップ内容に基づいた具体的な検出
-    const hasH1Tag = /<h1[^>]*>.*?<\/h1>/i.test(code);
-    const hasInputTag = /<input[^>]*>/i.test(code);
-    const hasButtonTag = /<button[^>]*>.*?<\/button>/i.test(code);
-    const hasUseState = /useState/.test(code);
-    const hasTodosArray = /\[.*\]/.test(code) && /useState/.test(code);
-    const hasOnChange = /onChange\s*=/.test(code);
-    const hasOnClick = /onClick\s*=/.test(code);
-    const hasMapFunction = /\.map\s*\(/.test(code);
+    // コメントを除去してから検出
+    const codeWithoutComments = code.replace(/\{\/\*.*?\*\/\}/gs, '').replace(/\/\/.*$/gm, '');
+
+    // 実際のステップ内容に基づいた具体的な検出（改善版）
+    const hasH1Tag = /<h1[^>]*>[\s\S]*?<\/h1>/i.test(codeWithoutComments);
+    const hasInputTag = /<input[^>]*\/?>/i.test(codeWithoutComments);
+    const hasButtonTag = /<button[^>]*>[\s\S]*?<\/button>/i.test(codeWithoutComments);
+    const hasUseState = /useState/i.test(codeWithoutComments);
+    const hasTodosArray = /todos.*useState.*\[/s.test(codeWithoutComments) || /useState.*\[.*todos/s.test(codeWithoutComments);
+    const hasOnChange = /onChange\s*=/i.test(codeWithoutComments);
+    const hasOnClick = /onClick\s*=/i.test(codeWithoutComments);
+    const hasMapFunction = /\.map\s*\(/i.test(codeWithoutComments);
 
     let completedSteps = 0;
 
-    // ステップごとの具体的な検出
+    // ステップごとの具体的な検出（依存関係なし）
     if (guidanceSteps.length > 0) {
       // ステップ1: h1タグがある
       if (hasH1Tag) {
-        completedSteps = 1;
+        completedSteps++;
       }
 
       // ステップ2: inputタグがある
-      if (hasInputTag && completedSteps >= 1) {
-        completedSteps = 2;
+      if (hasInputTag && hasH1Tag) {
+        completedSteps++;
       }
 
       // ステップ3: buttonタグがある
-      if (hasButtonTag && completedSteps >= 2) {
-        completedSteps = 3;
+      if (hasButtonTag && hasInputTag && hasH1Tag) {
+        completedSteps++;
       }
 
       // ステップ4: useStateがある
-      if (hasUseState && completedSteps >= 3) {
-        completedSteps = 4;
+      if (hasUseState && hasButtonTag) {
+        completedSteps++;
       }
 
       // ステップ5: onChangeがある
-      if (hasOnChange && completedSteps >= 4) {
-        completedSteps = 5;
+      if (hasOnChange && hasUseState) {
+        completedSteps++;
       }
 
       // ステップ6: onClickがある
-      if (hasOnClick && completedSteps >= 5) {
-        completedSteps = 6;
+      if (hasOnClick && hasOnChange) {
+        completedSteps++;
       }
 
       // ステップ7: map関数がある
-      if (hasMapFunction && completedSteps >= 6) {
-        completedSteps = 7;
+      if (hasMapFunction && hasOnClick) {
+        completedSteps++;
       }
 
       // ステップ8: todosの配列とmapの組み合わせ
-      if (hasTodosArray && hasMapFunction && completedSteps >= 7) {
-        completedSteps = 8;
+      if (hasTodosArray && hasMapFunction) {
+        completedSteps++;
       }
     }
 
-    const currentStepIndex = Math.min(completedSteps, guidanceSteps.length - 1);
-    const progressPercentage = Math.min(
-      (completedSteps / guidanceSteps.length) * 100,
-      100
-    );
+    const currentStepIndex = Math.min(Math.max(completedSteps - 1, 0), guidanceSteps.length - 1);
+    const progressPercentage = guidanceSteps.length > 0
+      ? Math.min((completedSteps / guidanceSteps.length) * 100, 100)
+      : 0;
 
     return { currentStepIndex, progressPercentage };
   };

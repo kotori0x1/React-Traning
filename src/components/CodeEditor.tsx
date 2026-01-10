@@ -13,40 +13,40 @@ function CodeEditor({ code, onChange, suggestion }: CodeEditorProps) {
 
   // VS Code Dark+と全く同じ色
   const VS_CODE_COLORS = {
-    keyword: '#C586C0',      // 紫（function, const, etc）
-    string: '#CE9178',       // オレンジ
-    comment: '#6A9955',      // 緑
-    number: '#B5CEA8',       // 淡い緑
-    function: '#DCDCAA',     // 黄色
-    variable: '#9CDCFE',     // 水色
-    jsx: '#4EC9B0',          // 青緑
-    punctuation: '#D4D4D4',  // 灰色
+    keyword: '#C586C0',
+    string: '#CE9178',
+    comment: '#6A9955',
+    number: '#B5CEA8',
+    function: '#DCDCAA',
+    variable: '#9CDCFE',
+    jsx: '#4EC9B0',
+    punctuation: '#D4D4D4',
   };
 
   // シンタックスハイライト
   const highlightCode = (codeStr: string) => {
+    // HTMLエスケープ
     let result = codeStr
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/\n/g, '<br/>');
+      .replace(/>/g, '&gt;');
 
-    // コメント（最優先）
+    // コメント（改行を含む）
     result = result.replace(
-      /(\/\/[^\n]*)/g,
+      /(\/\/.*?)(?=\n|$)/g,
       `<span style="color: ${VS_CODE_COLORS.comment}; font-style: italic;">$1</span>`
     );
 
-    // 文字列（コメント内でない場合）
+    // 文字列
     result = result.replace(
-      /(['"`])([^'"`]*?)\1/g,
+      /(['"`])([^'"`\n]*?)\1/g,
       `<span style="color: ${VS_CODE_COLORS.string};">$1$2$1</span>`
     );
 
-    // JSXタグ
+    // JSXタグ（改行をまたがないように）
     result = result.replace(
-      /&lt;(\/?)(div|span|h1|h2|h3|h4|h5|h6|p|a|ul|ol|li|button|input|form|label|img|br|hr)[^&]*?&gt;/gi,
-      (match) => `<span style="color: ${VS_CODE_COLORS.jsx};">${match}</span>`
+      /&lt;(\/?)(div|span|h1|h2|h3|h4|h5|h6|p|a|ul|ol|li|button|input|form|label|img|br|hr)([^&\n]*?)&gt;/gi,
+      `<span style="color: ${VS_CODE_COLORS.jsx};">&lt;$1$2$3&gt;</span>`
     );
 
     // React関数
@@ -95,6 +95,27 @@ function CodeEditor({ code, onChange, suggestion }: CodeEditorProps) {
     }
   };
 
+  // Tabキーでインデント挿入
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const textarea = textareaRef.current;
+      if (!textarea) return;
+
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const newCode = code.substring(0, start) + '  ' + code.substring(end);
+
+      onChange(newCode);
+
+      // カーソル位置を調整
+      setTimeout(() => {
+        textarea.selectionStart = textarea.selectionEnd = start + 2;
+        handleCursorChange();
+      }, 0);
+    }
+  };
+
   const lines = code.split('\n');
   const lineCount = Math.max(lines.length, 20);
 
@@ -135,6 +156,7 @@ function CodeEditor({ code, onChange, suggestion }: CodeEditorProps) {
             onChange={(e) => onChange(e.target.value)}
             onScroll={handleScroll}
             onKeyUp={handleCursorChange}
+            onKeyDown={handleKeyDown}
             onClick={handleCursorChange}
             spellCheck={false}
             autoComplete="off"
