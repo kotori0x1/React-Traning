@@ -7,109 +7,91 @@ interface CodeEditorProps {
 }
 
 function CodeEditor({ code, onChange, suggestion }: CodeEditorProps) {
-  const editorRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const highlightRef = useRef<HTMLPreElement>(null);
   const [cursorLine, setCursorLine] = useState(1);
 
-  // シンタックスハイライト用のコード処理
+  // VS Code Dark+と全く同じ色
+  const VS_CODE_COLORS = {
+    keyword: '#C586C0',      // 紫（function, const, etc）
+    string: '#CE9178',       // オレンジ
+    comment: '#6A9955',      // 緑
+    number: '#B5CEA8',       // 淡い緑
+    function: '#DCDCAA',     // 黄色
+    variable: '#9CDCFE',     // 水色
+    jsx: '#4EC9B0',          // 青緑
+    punctuation: '#D4D4D4',  // 灰色
+  };
+
+  // シンタックスハイライト
   const highlightCode = (codeStr: string) => {
-    let highlighted = codeStr
+    let result = codeStr
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
+      .replace(/>/g, '&gt;')
+      .replace(/\n/g, '<br/>');
 
-    // コメント（最初に処理）
-    highlighted = highlighted.replace(
-      /(\/\/.*$)/gm,
-      '<span style="color: #6a9955; font-style: italic;">$1</span>'
+    // コメント（最優先）
+    result = result.replace(
+      /(\/\/[^\n]*)/g,
+      `<span style="color: ${VS_CODE_COLORS.comment}; font-style: italic;">$1</span>`
     );
 
-    // 文字列
-    highlighted = highlighted.replace(
-      /(['"`])((?:(?!\1).)*)\1/g,
-      '<span style="color: #ce9178;">$1$2$1</span>'
-    );
-
-    // キーワード
-    highlighted = highlighted.replace(
-      /\b(function|const|let|var|return|import|export|from|default|if|else|for|while|class|extends|new|this|super)\b/g,
-      '<span style="color: #c586c0; font-weight: 600;">$1</span>'
-    );
-
-    // 数値
-    highlighted = highlighted.replace(
-      /\b(\d+)\b/g,
-      '<span style="color: #b5cea8;">$1</span>'
-    );
-
-    // 関数名（useStateなど）
-    highlighted = highlighted.replace(
-      /\b(useState|useEffect|useRef|useMemo|useCallback|map|filter|push|pop)\b/g,
-      '<span style="color: #dcdcaa;">$1</span>'
+    // 文字列（コメント内でない場合）
+    result = result.replace(
+      /(['"`])([^'"`]*?)\1/g,
+      `<span style="color: ${VS_CODE_COLORS.string};">$1$2$1</span>`
     );
 
     // JSXタグ
-    highlighted = highlighted.replace(
-      /&lt;(\/?)([A-Za-z][A-Za-z0-9]*)/g,
-      '&lt;$1<span style="color: #4ec9b0;">$2</span>'
+    result = result.replace(
+      /&lt;(\/?)(div|span|h1|h2|h3|h4|h5|h6|p|a|ul|ol|li|button|input|form|label|img|br|hr)[^&]*?&gt;/gi,
+      (match) => `<span style="color: ${VS_CODE_COLORS.jsx};">${match}</span>`
     );
 
-    // HTML要素
-    highlighted = highlighted.replace(
-      /&lt;(\/?)(div|span|h1|h2|h3|p|input|button|ul|li|form)\b/g,
-      '&lt;$1<span style="color: #4ec9b0;">$2</span>'
+    // React関数
+    result = result.replace(
+      /\b(useState|useEffect|useRef|useMemo|useCallback|useContext|useReducer|map|filter|forEach|push|pop|shift|unshift|slice|splice|concat|join|toString)\b/g,
+      `<span style="color: ${VS_CODE_COLORS.function};">$1</span>`
     );
 
-    return highlighted;
+    // キーワード
+    result = result.replace(
+      /\b(function|const|let|var|return|if|else|for|while|do|switch|case|break|continue|default|class|extends|import|export|from|as|new|this|super|try|catch|finally|throw|async|await|typeof|instanceof|delete|void|null|undefined|true|false)\b/g,
+      `<span style="color: ${VS_CODE_COLORS.keyword}; font-weight: 600;">$1</span>`
+    );
+
+    // 数値
+    result = result.replace(
+      /\b(\d+)\b/g,
+      `<span style="color: ${VS_CODE_COLORS.number};">$1</span>`
+    );
+
+    return result;
   };
 
-  // contentEditableの内容を更新
+  // シンタックスハイライトを更新
   useEffect(() => {
-    if (editorRef.current && editorRef.current.textContent !== code) {
-      const selection = window.getSelection();
-      const range = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
-      const offset = range ? range.startOffset : 0;
-
-      editorRef.current.innerHTML = highlightCode(code || '');
-
-      // カーソル位置を復元
-      if (range && editorRef.current.firstChild) {
-        try {
-          const newRange = document.createRange();
-          const textNode = findTextNode(editorRef.current, offset);
-          if (textNode && textNode.textContent) {
-            newRange.setStart(textNode, Math.min(offset, textNode.textContent.length));
-            newRange.collapse(true);
-            selection?.removeAllRanges();
-            selection?.addRange(newRange);
-          }
-        } catch (e) {
-          // カーソル位置の復元に失敗した場合は無視
-        }
-      }
+    if (highlightRef.current) {
+      highlightRef.current.innerHTML = highlightCode(code + '\n');
     }
   }, [code]);
 
-  // テキストノードを見つける
-  const findTextNode = (node: Node, offset: number): Node | null => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      return node;
+  // スクロール同期
+  const handleScroll = () => {
+    if (textareaRef.current && highlightRef.current) {
+      highlightRef.current.scrollTop = textareaRef.current.scrollTop;
+      highlightRef.current.scrollLeft = textareaRef.current.scrollLeft;
     }
-    for (let i = 0; i < node.childNodes.length; i++) {
-      const result = findTextNode(node.childNodes[i], offset);
-      if (result) return result;
-    }
-    return null;
   };
 
-  // 入力処理
-  const handleInput = () => {
-    if (editorRef.current) {
-      const newCode = editorRef.current.textContent || '';
-      onChange(newCode);
-
-      // 行番号を更新
-      const lines = newCode.split('\n');
-      setCursorLine(lines.length);
+  // カーソル位置追跡
+  const handleCursorChange = () => {
+    if (textareaRef.current) {
+      const position = textareaRef.current.selectionStart;
+      const textBeforeCursor = code.substring(0, position);
+      const lineNumber = textBeforeCursor.split('\n').length;
+      setCursorLine(lineNumber);
     }
   };
 
@@ -136,22 +118,30 @@ function CodeEditor({ code, onChange, suggestion }: CodeEditorProps) {
           ))}
         </div>
 
-        {/* コード入力エリア（contentEditable） */}
-        <div className="editor-content">
-          <div
-            ref={editorRef}
-            className="code-editable"
-            contentEditable
-            onInput={handleInput}
-            spellCheck={false}
-            suppressContentEditableWarning
-            dangerouslySetInnerHTML={{ __html: highlightCode(code || '') }}
+        {/* コード入力エリア */}
+        <div className="editor-content-wrapper">
+          {/* 背景：シンタックスハイライト */}
+          <pre
+            ref={highlightRef}
+            className="syntax-highlight-layer"
+            aria-hidden="true"
           />
-          {!code && suggestion && (
-            <div className="editor-placeholder">
-              {suggestion || "ここにコードを書いてね！"}
-            </div>
-          )}
+
+          {/* 前面：透明なテキストエリア */}
+          <textarea
+            ref={textareaRef}
+            className="code-input-layer"
+            value={code}
+            onChange={(e) => onChange(e.target.value)}
+            onScroll={handleScroll}
+            onKeyUp={handleCursorChange}
+            onClick={handleCursorChange}
+            spellCheck={false}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            placeholder={suggestion || "ここにコードを書いてね！"}
+          />
         </div>
       </div>
 
